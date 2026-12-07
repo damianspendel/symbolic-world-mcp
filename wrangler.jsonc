@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "symbolic-world-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The data files and the two pages, written by `npm run build:data`.
+  // The Worker runs first on every request, so nothing here is served directly.
+  "assets": {
+    "directory": "./build/assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+
+  // Privacy: no Workers Logs, so Cloudflare stores no request details for this Worker.
+  "observability": { "enabled": false },
+
+  // One address only. A deploy creates the DNS entry for the custom domain,
+  // and a deploy needs Damian's word.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mcp.symbolicworld.observer", "custom_domain": true }]
+}
