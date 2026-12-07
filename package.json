@@ -1,0 +1,31 @@
+{
+  "name": "symbolic-world-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only MCP connector for The Symbolic World, a knowledge graph of C. G. Jung's Collected Works",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:data": "tsx scripts/build-data.ts",
+    "release:update": "tsx scripts/update-release.ts",
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "exercise": "tsx scripts/exercise.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "agents": "^0.35.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^22.20.7",
+    "marked": "^18.4.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.1",
+    "vitest": "^4.1.0",
+    "@cloudflare/vitest-pool-workers": "^0.23.0"
+  }
+}
