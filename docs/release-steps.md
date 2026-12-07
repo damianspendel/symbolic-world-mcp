@@ -63,3 +63,18 @@ If Zenodo does not list the release yet, the command stops and asks for the DOI:
 ## The submissions
 
 `docs/listing/submissions.md` has every field for the MCP registry, the Claude directory and the ChatGPT directory, and says for each what only Damian can do.
+
+## Open on 7 December 2026: Cloudflare challenges data-centre clients
+
+The first deploy went live on 7 December 2026 with release v3.1.0. From this machine all live checks pass. From GitHub's runner Cloudflare answered every request except the icon with 403, the header `cf-mitigated: challenge` and a page with the title `Just a moment...`. The Worker never saw those requests. The registry workflow stopped at its live check both times, so the registry has no entry yet.
+
+An MCP client cannot solve such a challenge. Claude and ChatGPT call the connector from data centres too, so the same block may meet them.
+
+The symptom fits Bot Fight Mode on the zone `symbolicworld.observer`. Cloudflare says that it may challenge API traffic and that no rule can exempt a hostname from it: [Bot Fight Mode](https://developers.cloudflare.com/bots/get-started/bot-fight-mode/). The switch is in the Cloudflare dashboard under Security, Settings, Bot traffic. It is Damian's setting and his decision. Security, Analytics, Events shows which service issued the challenges.
+
+After a change, `gh workflow run publish-registry.yml` shows from a data-centre address whether the block is gone, and publishes if it is.
+
+Two smaller findings from the first deploy:
+
+- A name that did not exist before the deploy can stay "not found" in a local DNS cache for 30 minutes. `npm run check:live -- --resolver 1.1.1.1` asks a public DNS server instead.
+- The connector also answers over plain `http://`. The zone does not redirect to HTTPS.
