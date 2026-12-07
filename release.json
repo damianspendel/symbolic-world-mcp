@@ -1,0 +1,9 @@
+{
+  "version": "v3.0.1",
+  "dataset_url": "https://symbolicworld.observer/graph.json",
+  "sha256": "4e0f9bd3d7b9674a83c8bef54de5cd764c762e9f35f99be2e3ed69a55f79cf22",
+  "version_doi": "10.5281/zenodo.24730830",
+  "concept_doi": "10.5281/zenodo.21631523",
+  "citation": "Spendel, Damian (2026). The Symbolic World: a knowledge graph of C. G. Jung's Collected Works (v3.0.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24730830",
+  "date_released": "2026-12-01"
+}
