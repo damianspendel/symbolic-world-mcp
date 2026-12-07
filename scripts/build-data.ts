@@ -77,6 +77,8 @@ async function main(): Promise<void> {
     {
       index: await readFile(join(root, "content", "index.md"), "utf8"),
       privacy: await readFile(join(root, "content", "privacy.md"), "utf8"),
+      terms: await readFile(join(root, "content", "terms.md"), "utf8"),
+      support: await readFile(join(root, "content", "support.md"), "utf8"),
     },
     manifest,
   );

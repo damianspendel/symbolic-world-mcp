@@ -1,4 +1,4 @@
-// Renders the documentation and privacy pages from Markdown at build time.
+// Renders the documentation, privacy, terms and support pages from Markdown at build time.
 // The Worker serves the result and never loads the Markdown renderer.
 
 import { marked } from "marked";
@@ -6,6 +6,7 @@ import {
   CONNECTOR_NAME,
   CONNECTOR_URL,
   CONTACT,
+  DATASET_URL,
   METHOD_PAGE,
   SITE,
   SOURCE_REPOSITORY,
@@ -15,6 +16,8 @@ import type { Manifest } from "../types";
 export interface Pages {
   index: string;
   privacy: string;
+  terms: string;
+  support: string;
 }
 
 function escapeHtml(s: string): string {
@@ -57,7 +60,7 @@ function page(markdown: string, values: Record<string, string>): string {
     "<body>",
     "<main>",
     body,
-    `<footer><a href="/">${CONNECTOR_NAME}</a> · <a href="/privacy">Privacy</a> · <a href="${SITE}">The Symbolic World</a></footer>`,
+    `<footer><a href="/">${CONNECTOR_NAME}</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a> · <a href="${SITE}">The Symbolic World</a></footer>`,
     "</main>",
     "</body>",
     "</html>",
@@ -70,6 +73,7 @@ export function renderPages(sources: Pages, manifest: Manifest): Pages {
   const values: Record<string, string> = {
     site: SITE,
     method: METHOD_PAGE,
+    dataset: DATASET_URL,
     connector_url: CONNECTOR_URL,
     repository: SOURCE_REPOSITORY,
     contact: CONTACT,
@@ -83,5 +87,10 @@ export function renderPages(sources: Pages, manifest: Manifest): Pages {
     version_doi: manifest.version_doi,
     concept_doi: manifest.concept_doi,
   };
-  return { index: page(sources.index, values), privacy: page(sources.privacy, values) };
+  return {
+    index: page(sources.index, values),
+    privacy: page(sources.privacy, values),
+    terms: page(sources.terms, values),
+    support: page(sources.support, values),
+  };
 }

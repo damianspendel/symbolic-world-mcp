@@ -11,7 +11,10 @@
     "dev": "wrangler dev",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "exercise": "tsx scripts/exercise.ts"
+    "exercise": "tsx scripts/exercise.ts",
+    "check:live": "tsx scripts/check-live.ts",
+    "release": "bash scripts/release.sh",
+    "chatgpt:zip": "mkdir -p build && rm -f build/atlas-of-c-g-jung.zip && cd docs/listing/chatgpt && zip -qr ../../../build/atlas-of-c-g-jung.zip plugin.json mcp.json assets"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",

@@ -1,5 +1,6 @@
-// Worker entry. Serves the MCP endpoint at /mcp, the documentation page at /
-// and the privacy page at /privacy. Everything is read-only and nothing is logged.
+// Worker entry. Serves the MCP endpoint at /mcp and four pages: the
+// documentation at /, and /privacy, /terms and /support. Everything is
+// read-only and nothing is logged.
 
 import { localhostAllowedHostnames } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
@@ -11,7 +12,16 @@ import { AssetStore, type Store } from "./store";
 
 interface Env {
   ASSETS: Fetcher;
+  /** The token a directory's portal shows for its domain check. Public by nature. */
+  OPENAI_APPS_CHALLENGE?: string;
 }
+
+export interface Settings {
+  openaiAppsChallenge?: string;
+}
+
+/** Where the ChatGPT directory looks for its domain-verification token. */
+const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
 
 const PAGE_HEADERS = {
   "content-type": "text/html; charset=utf-8",
@@ -40,15 +50,22 @@ function isWebOrigin(origin: string): boolean {
 }
 
 async function servePage(request: Request, store: Store, name: keyof Pages): Promise<Response> {
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    return plain(405, "This page only answers GET and HEAD.", { allow: "GET, HEAD" });
-  }
+  if (!isRead(request)) return plain(405, "This page only answers GET and HEAD.", { allow: "GET, HEAD" });
   const pages = await store.get<Pages>("pages.json");
   if (!pages) return plain(503, "The connector's data files are missing.");
   return new Response(request.method === "HEAD" ? null : pages[name], { headers: PAGE_HEADERS });
 }
 
-export async function handleRequest(request: Request, store: Store, ctx: ExecutionContext): Promise<Response> {
+function isRead(request: Request): boolean {
+  return request.method === "GET" || request.method === "HEAD";
+}
+
+export async function handleRequest(
+  request: Request,
+  store: Store,
+  ctx: ExecutionContext,
+  settings: Settings = {},
+): Promise<Response> {
   const { pathname } = new URL(request.url);
 
   if (pathname === "/mcp") {
@@ -66,12 +83,23 @@ export async function handleRequest(request: Request, store: Store, ctx: Executi
   }
 
   if (pathname === "/") return servePage(request, store, "index");
-  if (pathname === "/privacy" || pathname === "/privacy/") return servePage(request, store, "privacy");
-  return plain(404, "Not found. The connector is at /mcp, its documentation at / and its privacy statement at /privacy.");
+  for (const name of ["privacy", "terms", "support"] as const) {
+    if (pathname === `/${name}` || pathname === `/${name}/`) return servePage(request, store, name);
+  }
+
+  if (pathname === OPENAI_CHALLENGE_PATH) {
+    const token = settings.openaiAppsChallenge?.trim();
+    if (!token) return plain(404, "No domain challenge is set.");
+    if (!isRead(request)) return plain(405, "This address only answers GET and HEAD.", { allow: "GET, HEAD" });
+    // The directory wants the exact token and nothing else.
+    return plain(200, request.method === "HEAD" ? "" : token, { "cache-control": "no-store" });
+  }
+
+  return plain(404, "Not found. The connector is at /mcp and its documentation at /.");
 }
 
 export default {
   fetch(request, env, ctx): Promise<Response> {
-    return handleRequest(request, new AssetStore(env.ASSETS), ctx);
+    return handleRequest(request, new AssetStore(env.ASSETS), ctx, { openaiAppsChallenge: env.OPENAI_APPS_CHALLENGE });
   },
 } satisfies ExportedHandler<Env>;

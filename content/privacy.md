@@ -1,6 +1,6 @@
 # Privacy
 
-This statement covers the connector at `{{connector_url}}` and the two pages it serves. Last changed on 7 December 2026.
+This statement covers the connector at `{{connector_url}}` and the pages it serves. Last changed on 7 December 2026.
 
 ## What the connector receives
 

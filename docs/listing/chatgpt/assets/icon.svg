@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="An Atlas of C. G. Jung">
+  <rect width="512" height="512" rx="96" fill="#171614"/>
+  <g stroke="#e0a674" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.75">
+    <line x1="256" y1="256" x2="256" y2="108"/>
+    <line x1="256" y1="256" x2="384" y2="182"/>
+    <line x1="256" y1="256" x2="384" y2="330"/>
+    <line x1="256" y1="256" x2="256" y2="404"/>
+    <line x1="256" y1="256" x2="128" y2="330"/>
+    <line x1="256" y1="256" x2="128" y2="182"/>
+    <line x1="256" y1="108" x2="384" y2="182"/>
+    <line x1="384" y1="330" x2="256" y2="404"/>
+    <line x1="128" y1="330" x2="128" y2="182"/>
+  </g>
+  <g fill="#e0a674">
+    <circle cx="256" cy="108" r="24"/>
+    <circle cx="384" cy="182" r="24"/>
+    <circle cx="384" cy="330" r="24"/>
+    <circle cx="256" cy="404" r="24"/>
+    <circle cx="128" cy="330" r="24"/>
+    <circle cx="128" cy="182" r="24"/>
+  </g>
+  <circle cx="256" cy="256" r="46" fill="#fbfaf7"/>
+</svg>

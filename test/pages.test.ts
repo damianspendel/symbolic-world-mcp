@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import indexMd from "../content/index.md?raw";
 import privacyMd from "../content/privacy.md?raw";
+import supportMd from "../content/support.md?raw";
+import termsMd from "../content/terms.md?raw";
 import { renderPages } from "../src/build/pages";
 import { transform } from "../src/build/transform";
 import type { Manifest } from "../src/types";
@@ -9,10 +11,11 @@ import { FIXTURE_RELEASE, FIXTURE_SHA, makeFixtureGraph } from "./fixture";
 const manifest = transform(makeFixtureGraph(), FIXTURE_RELEASE, FIXTURE_SHA).get("manifest.json") as Manifest;
 
 describe("renderPages", () => {
-  const pages = renderPages({ index: indexMd, privacy: privacyMd }, manifest);
+  const sources = { index: indexMd, privacy: privacyMd, terms: termsMd, support: supportMd };
+  const pages = renderPages(sources, manifest);
 
   it("fills every placeholder with the facts of the release", () => {
-    for (const html of [pages.index, pages.privacy]) {
+    for (const html of [pages.index, pages.privacy, pages.terms, pages.support]) {
       expect(html).not.toContain("{{");
       expect(html).toMatch(/^<!doctype html>/i);
     }
@@ -38,13 +41,35 @@ describe("renderPages", () => {
     expect(pages.privacy).toContain("mailto:");
   });
 
+  it("states on the terms page the licence, the missing warranty and the contact", () => {
+    expect(pages.terms).toContain("<h1>Terms of use</h1>");
+    expect(pages.terms).toContain("CC BY 4.0");
+    expect(pages.terms).toContain("rights holders");
+    expect(pages.terms).toContain("without warranty");
+    expect(pages.terms).toContain("https://symbolicworld.observer/graph.json");
+    expect(pages.terms).toContain("mailto:");
+  });
+
+  it("gives on the support page the contact and the address of the connector", () => {
+    expect(pages.support).toContain("<h1>Support</h1>");
+    expect(pages.support).toContain("mailto:");
+    expect(pages.support).toContain("https://mcp.symbolicworld.observer/mcp");
+    expect(pages.support).toContain("/issues");
+  });
+
+  it("links every page to the others in its footer", () => {
+    for (const html of [pages.index, pages.privacy, pages.terms, pages.support]) {
+      for (const path of ["/", "/privacy", "/terms", "/support"]) expect(html).toContain(`href="${path}"`);
+    }
+  });
+
   it("stops on a placeholder it has no value for", () => {
-    expect(() => renderPages({ index: "# T\n\n{{nonsense}}", privacy: privacyMd }, manifest)).toThrow(/nonsense/);
+    expect(() => renderPages({ ...sources, index: "# T\n\n{{nonsense}}" }, manifest)).toThrow(/nonsense/);
   });
 
   it("escapes release facts so they cannot inject markup", () => {
     const odd = { ...manifest, citation: 'A <script>alert(1)</script> "B"' };
-    const html = renderPages({ index: indexMd, privacy: privacyMd }, odd).index;
+    const html = renderPages(sources, odd).index;
     expect(html).not.toContain("<script>alert(1)</script>");
   });
 });

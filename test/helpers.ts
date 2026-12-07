@@ -1,5 +1,7 @@
 import indexMd from "../content/index.md?raw";
 import privacyMd from "../content/privacy.md?raw";
+import supportMd from "../content/support.md?raw";
+import termsMd from "../content/terms.md?raw";
 import { renderPages } from "../src/build/pages";
 import { transform } from "../src/build/transform";
 import { MemoryStore } from "../src/store";
@@ -17,7 +19,10 @@ export function fixtureStore(change?: (graph: RawGraph) => void): MemoryStore {
     };
   }
   const files = transform(graph, FIXTURE_RELEASE, FIXTURE_SHA);
-  files.set("pages.json", renderPages({ index: indexMd, privacy: privacyMd }, files.get("manifest.json") as Manifest));
+  files.set("pages.json", renderPages(
+      { index: indexMd, privacy: privacyMd, terms: termsMd, support: supportMd },
+      files.get("manifest.json") as Manifest,
+    ));
   return new MemoryStore(files);
 }
 

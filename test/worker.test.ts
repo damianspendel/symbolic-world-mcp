@@ -2,19 +2,19 @@ import { Client } from "@modelcontextprotocol/client";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { handleRequest } from "../src/index";
+import { handleRequest, type Settings } from "../src/index";
 import { fixtureStore, quoteCount } from "./helpers";
 
 const store = fixtureStore();
 const BASE = "http://localhost";
 
 // A request built in a test has no Host header. A request over the network always has one.
-async function send(incoming: Request): Promise<Response> {
+async function send(incoming: Request, settings: Settings = {}): Promise<Response> {
   const headers = new Headers(incoming.headers);
   if (!headers.has("host")) headers.set("host", new URL(incoming.url).host);
   const request = new Request(incoming, { headers });
   const ctx = createExecutionContext();
-  const response = await handleRequest(request, store, ctx);
+  const response = await handleRequest(request, store, ctx, settings);
   await waitOnExecutionContext(ctx);
   return response;
 }
@@ -130,6 +130,29 @@ describe("the pages and other paths", () => {
     const privacy = await send(new Request(`${BASE}/privacy`));
     expect(privacy.status).toBe(200);
     expect(await privacy.text()).toContain("<h1>Privacy</h1>");
+  });
+
+  it("serves the terms at /terms and the support page at /support", async () => {
+    const terms = await send(new Request(`${BASE}/terms`));
+    expect(terms.status).toBe(200);
+    expect(await terms.text()).toContain("<h1>Terms of use</h1>");
+    const support = await send(new Request(`${BASE}/support`));
+    expect(support.status).toBe(200);
+    expect(await support.text()).toContain("<h1>Support</h1>");
+  });
+
+  it("serves a directory's domain challenge as plain text when one is set, and 404 when none is", async () => {
+    const path = "/.well-known/openai-apps-challenge";
+    const unset = await send(new Request(`${BASE}${path}`));
+    expect(unset.status).toBe(404);
+    const blank = await send(new Request(`${BASE}${path}`), { openaiAppsChallenge: "  " });
+    expect(blank.status).toBe(404);
+    const set = await send(new Request(`${BASE}${path}`), { openaiAppsChallenge: "token-123" });
+    expect(set.status).toBe(200);
+    expect(set.headers.get("content-type")).toContain("text/plain");
+    expect(await set.text()).toBe("token-123");
+    const post = await send(new Request(`${BASE}${path}`, { method: "POST", body: "x" }), { openaiAppsChallenge: "token-123" });
+    expect(post.status).toBe(405);
   });
 
   it("answers 404 for other paths and does not serve the data files", async () => {

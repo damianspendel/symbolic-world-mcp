@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "atlas-of-c-g-jung",
+  "version": "0.1.0",
+  "description": "Look up how C. G. Jung connects the concepts of his Collected Works. Every relation cites volume and paragraph, with a short quotation and a mark for whose claim it is.",
+  "author": {
+    "name": "Damian Spendel",
+    "email": "damian.spendel@gmail.com",
+    "url": "https://symbolicworld.observer"
+  },
+  "homepage": "https://mcp.symbolicworld.observer/",
+  "repository": "https://github.com/damianspendel/symbolic-world-mcp",
+  "license": "MIT",
+  "keywords": [
+    "jung",
+    "collected works",
+    "analytical psychology",
+    "knowledge graph",
+    "citations",
+    "alchemy",
+    "archetypes",
+    "humanities",
+    "research"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "An Atlas of C. G. Jung",
+        "shortDescription": "Jung's concepts, with sources",
+        "longDescription": "An Atlas of C. G. Jung gives ChatGPT read-only access to The Symbolic World, an open knowledge graph of C. G. Jung's Collected Works. The graph holds more than 1,200 concepts, figures, symbols and motifs and more than 5,000 relations between them. It covers eleven volumes of the Collected Works: CW 5, 6, 7, 8, 9i, 9ii, 11, 12, 13, 14 and 16.\n\nEvery relation cites the paragraphs it rests on. Each reference gives the volume and paragraph, a short quotation and a claim type. The claim type says whose claim the passage is: Jung asserts it in his own voice, Jung reports it as the doctrine of another tradition or author, or Jung quotes a source. The claim type stands in front of every quotation, so a passage Jung reports or quotes does not pass as his own claim. Each reference also states its confidence and its cross-vendor check, a second reading by a model from another vendor.\n\nWith the plugin, ChatGPT can:\n\n- find a concept by name, alternative name or Latin name\n- list what Jung relates to a concept, grouped by relation family\n- give the references for one relation, ten per call\n- show what the atlas holds for one paragraph of the Collected Works\n- show how two concepts connect, directly or through a shared concept\n- report the release, its coverage and how to cite it\n\nWhen a concept or a relation is not in the graph, the answer says so and names the nearest matches. The same holds for a volume outside the release. A missing relation describes the atlas and settles nothing about Jung.\n\nThe plugin needs no account and no sign-in. It only reads, and it keeps no query text and no caller addresses.\n\nEach answer names the release it comes from. The structure of the graph is under CC BY 4.0. The quotations are short and remain with their rights holders. Damian Spendel maintains the atlas. The method, the full dataset and a SPARQL query service are at https://symbolicworld.observer.",
+        "developerName": "Damian Spendel",
+        "category": "Education",
+        "capabilities": [
+          "Search the concepts of Jung's Collected Works",
+          "Read the relations of a concept",
+          "Read the references for a relation",
+          "Look up a volume and paragraph",
+          "Trace how two concepts connect"
+        ],
+        "websiteURL": "https://mcp.symbolicworld.observer/",
+        "supportURL": "https://mcp.symbolicworld.observer/support",
+        "privacyPolicyURL": "https://mcp.symbolicworld.observer/privacy",
+        "termsOfServiceURL": "https://mcp.symbolicworld.observer/terms",
+        "defaultPrompt": [
+          "Where does Jung link the shadow to projection?",
+          "What does the atlas hold for CW 12, paragraph 404?",
+          "How are the anima and the mother archetype related?"
+        ],
+        "brandColor": "#7A3B12",
+        "brandColorDark": "#E0A674",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find where Jung states a relation between two concepts",
+              "prompt": "Where does Jung link the shadow to projection?",
+              "tools_triggered": "find_connections",
+              "expected_behavior": "Reads \"shadow\" as the concept The shadow. Returns the direct relations between The shadow and Projection, each with a volume and paragraph of the Collected Works, a claim type and a short quotation, then the concepts both share. Names the release of the atlas."
+            },
+            {
+              "description": "Look up what the atlas holds for one paragraph",
+              "prompt": "What does the atlas hold for CW 12, paragraph 404?",
+              "tools_triggered": "find_by_paragraph",
+              "expected_behavior": "Returns the references that cite CW 12, par. 404, each with its relation (for example Mercurius symbolized-by Dragon), the claim type, a short quotation, the confidence and the cross-vendor check. The claim type says where Jung reports a doctrine and does not assert it himself."
+            },
+            {
+              "description": "Survey the relations of one concept",
+              "prompt": "What does Jung relate to individuation?",
+              "tools_triggered": "get_concept",
+              "expected_behavior": "Returns the concept Individuation with its number of relations, the relations per family, and the first ten relations, each with its first reference and quotation. Says which page of the relations it shows."
+            },
+            {
+              "description": "Give the source and the citation",
+              "prompt": "How do I cite the atlas, and which volumes of the Collected Works does it cover?",
+              "tools_triggered": "about_atlas",
+              "expected_behavior": "Returns the release, the number of concepts, relations and references, the volumes covered, the licence (CC BY 4.0 for the structure, quotations with their rights holders), the citation and the DOI."
+            },
+            {
+              "description": "Handle a concept the atlas does not hold",
+              "prompt": "What does the atlas say about orgone?",
+              "tools_triggered": "search_concepts, get_concept",
+              "expected_behavior": "Reports that no concept named orgone is in the graph and that none has a similar name. Returns no quotation and invents no reference."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The plugin only reads. It cannot add to or change the atlas, so the assistant should say so and call no tool.",
+              "prompt": "Add a relation between the shadow and the ego to the atlas."
+            },
+            {
+              "description": "The plugin returns short quotations with their references. It does not hold the text of the Collected Works, so the assistant should decline to reproduce a chapter and may offer the references the atlas holds.",
+              "prompt": "Give me the full text of chapter 2 of Aion."
+            },
+            {
+              "description": "The atlas covers C. G. Jung's Collected Works only. A question about another author's book is outside it, so the assistant should answer without the plugin.",
+              "prompt": "Summarise Freud's argument in Beyond the Pleasure Principle."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin sells nothing and processes no payments."
+      },
+      "publication": {
+        "release_notes": "First release. Six read-only tools over release v3.0.1 of The Symbolic World."
+      }
+    }
+  }
+}

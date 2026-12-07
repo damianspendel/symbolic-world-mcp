@@ -112,3 +112,15 @@ After the tests, the builder builds the real data and exercises every tool throu
 ## What needs Damian's word
 
 Creating the GitHub repository, any push, any deploy, the DNS entry, his own trial in Claude, and every submission.
+
+## Added on 7 December 2026, after the build
+
+Damian asked that the build cover every step of the release and keep his own part small. These parts came on top of the plan above:
+
+- Two more pages, `/terms` and `/support`. The ChatGPT directory requires both addresses.
+- A route for OpenAI's domain check at `/.well-known/openai-apps-challenge`. It answers only when `OPENAI_APPS_CHALLENGE` holds the token from OpenAI's portal.
+- `npm run check:live`, which checks a running connector from the outside and fails loudly.
+- `npm run release -- <version> [--deploy]`, one command for a release of the atlas.
+- A workflow that publishes `server.json` to the MCP registry when started by hand.
+- The ChatGPT plugin package under `docs/listing/chatgpt/` and `npm run chatgpt:zip`.
+- `docs/release-steps.md` and `docs/listing/submissions.md`, which say what each step does and which word of Damian's it needs.
