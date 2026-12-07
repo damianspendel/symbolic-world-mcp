@@ -3,6 +3,7 @@
 //
 //   npm run check:live                       against https://mcp.symbolicworld.observer
 //   npm run check:live -- --url <origin>     against another origin, such as http://localhost:8787
+//   npm run check:live -- --resolver 1.1.1.1 ask that DNS server for the address
 //
 // The checks do not depend on one release of the atlas, apart from the release
 // number, which has to match release.json.
@@ -15,6 +16,31 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const args = process.argv.slice(2);
 const urlIndex = args.indexOf("--url");
 const origin = (urlIndex >= 0 ? args[urlIndex + 1]! : "https://mcp.symbolicworld.observer").replace(/\/+$/, "");
+
+// A name that did not exist a minute ago can stay "not found" in a local DNS
+// cache for half an hour. --resolver asks a named DNS server instead.
+const resolverIndex = args.indexOf("--resolver");
+if (resolverIndex >= 0) {
+  const { Agent, setGlobalDispatcher } = await import("undici");
+  const { Resolver } = await import("node:dns");
+  const resolver = new Resolver();
+  resolver.setServers([args[resolverIndex + 1]!]);
+  setGlobalDispatcher(
+    new Agent({
+      connect: {
+        lookup: (hostname, options, callback) => {
+          resolver.resolve4(hostname, (error, addresses) => {
+            if (error) return callback(error, "", 4);
+            if (typeof options === "object" && options.all) {
+              return callback(null, addresses.map((address) => ({ address, family: 4 })) as never, 4);
+            }
+            callback(null, addresses[0]!, 4);
+          });
+        },
+      },
+    }),
+  );
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const release = JSON.parse(await readFile(join(root, "release.json"), "utf8")) as { version: string };
