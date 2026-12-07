@@ -18,11 +18,9 @@ One go covers the repository and the deploy. The sentence to type:
 What that go does, in order:
 
 1. `gh repo create damianspendel/symbolic-world-mcp --public --source . --remote origin --push`. The repository becomes public with the code, the tests, the four pages and the listing drafts. It holds no quotation from the Collected Works.
-2. `npm run release -- v3.0.1 --deploy`. This builds the data from the site, runs the tests, deploys the Worker with its custom domain, and waits until `npm run check:live` passes against the live address.
+2. `npm run release -- v3.1.0 --deploy`. This builds the data from the site, runs the tests, deploys the Worker with its custom domain, and waits until `npm run check:live` passes against the live address.
 
 What it does not do: it submits nothing to any directory, it changes nothing in the atlas repository or on the site, and it creates no account.
-
-If the site serves v3.1.0 by then, the version in step 2 becomes v3.1.0. Claude says so before it runs.
 
 Before the go, Damian reads the four pages the deploy carries. Their sources are `content/index.md`, `content/privacy.md`, `content/terms.md` and `content/support.md`.
 

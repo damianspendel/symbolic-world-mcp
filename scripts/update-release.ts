@@ -39,8 +39,15 @@ async function main(): Promise<void> {
   if (!versionDoi) {
     const recordId = cff.concept_doi.split("zenodo.")[1];
     const zenodoUrl = `https://zenodo.org/api/records?q=conceptrecid:${recordId}&all_versions=true&size=25&sort=mostrecent`;
-    const zenodo = await fetch(zenodoUrl, { headers: { accept: "application/json" } });
-    versionDoi = zenodo.ok ? (findVersionDoi(await zenodo.json(), version, cff.concept_doi) ?? undefined) : undefined;
+    // Zenodo refuses Node's default User-Agent with 403, so the request names a neutral one.
+    const zenodo = await fetch(zenodoUrl, { headers: { accept: "application/json", "user-agent": "release-script/1.0" } });
+    if (!zenodo.ok) {
+      stop(
+        `Zenodo answered ${zenodo.status} to the version lookup, so the DOI of ${version} is unknown. ` +
+          `Pass it by hand: npm run release:update -- ${version} --version-doi 10.5281/zenodo.NNNNNNNN`,
+      );
+    }
+    versionDoi = findVersionDoi(await zenodo.json(), version, cff.concept_doi) ?? undefined;
     if (!versionDoi) {
       stop(
         `Zenodo lists no version ${version} under ${cff.concept_doi} yet. ` +
