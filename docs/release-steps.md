@@ -64,15 +64,17 @@ If Zenodo does not list the release yet, the command stops and asks for the DOI:
 
 `docs/listing/submissions.md` has every field for the MCP registry, the Claude directory and the ChatGPT directory, and says for each what only Damian can do.
 
-## Open on 7 December 2026: Cloudflare challenges data-centre clients
+## Bot Fight Mode stays off for this zone
 
-The first deploy went live on 7 December 2026 with release v3.1.0. From this machine all live checks pass. From GitHub's runner Cloudflare answered every request except the icon with 403, the header `cf-mitigated: challenge` and a page with the title `Just a moment...`. The Worker never saw those requests. The registry workflow stopped at its live check both times, so the registry has no entry yet.
+Cloudflare's Bot Fight Mode must stay off for the zone `symbolicworld.observer`, or the connector stops answering.
 
-An MCP client cannot solve such a challenge. Claude and ChatGPT call the connector from data centres too, so the same block may meet them.
+With the mode on, Cloudflare answered every request from a data centre with 403, the header `cf-mitigated: challenge` and a page with the title `Just a moment...`. Only the icon came through. The Worker never saw those requests. An MCP client cannot solve such a challenge, and Claude and ChatGPT call the connector from data centres. Cloudflare says that no rule can exempt one hostname from the mode: [Bot Fight Mode](https://developers.cloudflare.com/bots/get-started/bot-fight-mode/).
 
-The symptom fits Bot Fight Mode on the zone `symbolicworld.observer`. Cloudflare says that it may challenge API traffic and that no rule can exempt a hostname from it: [Bot Fight Mode](https://developers.cloudflare.com/bots/get-started/bot-fight-mode/). The switch is in the Cloudflare dashboard under Security, Settings, Bot traffic. It is Damian's setting and his decision. Security, Analytics, Events shows which service issued the challenges.
+What happened on 7 December 2026: the first deploy went live with release v3.1.0, and the registry workflow stopped at its live check twice. Damian switched the mode off. The third run passed all 25 checks from GitHub's runner and published `io.github.damianspendel/symbolic-world-mcp` 0.1.0 to the MCP registry.
 
-After a change, `gh workflow run publish-registry.yml` shows from a data-centre address whether the block is gone, and publishes if it is.
+The switch is in the Cloudflare dashboard under Security, Settings, Bot traffic. It covers the whole zone, the atlas site included, and it is Damian's setting. Security, Analytics, Events shows which service issued a challenge.
+
+To test from a data-centre address, run `npm run check:live` in a GitHub workflow. A failed page check prints the `cf-mitigated` header and the page title.
 
 Two smaller findings from the first deploy:
 
