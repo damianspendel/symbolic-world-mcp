@@ -1,6 +1,6 @@
 import { conceptsBlock, familyName, referenceFull, relationLine, relationWithCount } from "../render";
 import { loadIndex } from "../resolve";
-import { answer, invalid, loadManifest, paginate, plural, readPage, type ToolResult } from "../result";
+import { answer, invalid, loadManifest, paginate, plural, readPage, span, type ToolResult } from "../result";
 import type { Store } from "../store";
 import { normalize } from "../text";
 import { PAGE_SIZE, type ReferencesFile } from "../types";
@@ -86,7 +86,7 @@ export async function getReferences(store: Store, args: GetReferencesArgs): Prom
     [
       relationLine(match, labels),
       `Relation family: ${familyName(entry.family)} (state: ${entry.family_state}).`,
-      `${plural(paged.total, "reference")}. References ${paged.from} to ${paged.to} follow (page ${paged.page} of ${paged.pages}).`,
+      `${plural(paged.total, "reference")}. ${span(paged.from, paged.to, "Reference")} (page ${paged.page} of ${paged.pages}).`,
     ].join("\n"),
     paged.items.map((ref, i) => `${paged.from + i}. ${referenceFull(ref)}`).join("\n"),
     conceptsBlock([s, o]),

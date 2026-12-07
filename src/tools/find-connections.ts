@@ -112,11 +112,13 @@ export async function findConnections(store: Store, args: FindConnectionsArgs): 
     }
   }
 
-  const status = direct.length === 0 && shared.length === 0 ? "not_in_graph" : "ok";
-  return answer(status, manifest, [
+  const nothing = direct.length === 0 && shared.length === 0;
+  return answer(nothing ? "not_in_graph" : "ok", manifest, [
     resolvedNote(args.concept_a, a),
     resolvedNote(args.concept_b, b),
-    `Connections between ${nameA} and ${nameB} in release ${manifest.release}.`,
+    nothing
+      ? `Not in the graph: release ${manifest.release} connects ${nameA} and ${nameB} neither directly nor through one shared concept.`
+      : `Connections between ${nameA} and ${nameB} in release ${manifest.release}.`,
     directLines.join("\n"),
     sharedLines.join("\n"),
     conceptsBlock(named),

@@ -130,9 +130,9 @@ export function createServer(store: Store, manifest: Manifest): McpServer {
       title: "Get the references for a relation",
       description:
         `Returns the references for one relation between two concepts in ${ATLAS_NAME}. ` +
-        `Each reference gives the volume and paragraph of the Collected Works, the claim type (Jung's own assertion, a parallel he reports, or a source he quotes), the source where one is named, the quotation, the confidence and the cross-vendor check. ` +
+        `Each reference gives the volume and paragraph of the Collected Works, the claim type (Jung's own assertion, a parallel he reports, or a source he quotes), the source where the reference names one, the quotation, the confidence and the cross-vendor check. ` +
         `One call returns up to ${PAGE_SIZE} references. ` +
-        `Useful for the question of where Jung states a relation. The relation is named by subject, relation and object, as get_concept and find_connections list them. ` +
+        `Useful for the question of where Jung states a relation. Subject, relation and object name the relation, as get_concept and find_connections list them. ` +
         `A relation the graph lacks gets a "not in the graph" answer with the relations that do exist between the two concepts.`,
       inputSchema: z.object({
         subject: conceptInput("The concept the relation starts from"),
@@ -174,7 +174,7 @@ export function createServer(store: Store, manifest: Manifest): McpServer {
     {
       title: "Find connections between two concepts",
       description:
-        `Returns how two concepts are related in ${ATLAS_NAME}: the direct relations in both directions, up to ${PAGE_SIZE} of them with their first reference and quotation, ` +
+        `Returns the relations between two concepts in ${ATLAS_NAME}: the direct relations in both directions, up to ${PAGE_SIZE} of them with their first reference and quotation, ` +
         `and up to 10 shared concepts, which are concepts that have a relation with both. ` +
         `Useful for the question of how Jung connects two concepts, such as the shadow and projection. ` +
         `When the graph holds no relation and no shared concept, the answer says so.`,

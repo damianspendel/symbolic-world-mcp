@@ -5,6 +5,7 @@ import { findConnections } from "../src/tools/find-connections";
 import { getConcept } from "../src/tools/get-concept";
 import { getReferences } from "../src/tools/get-references";
 import { searchConcepts } from "../src/tools/search-concepts";
+import { span } from "../src/result";
 import { fixtureStore, quoteCount } from "./helpers";
 
 const store = fixtureStore();
@@ -14,6 +15,15 @@ function expectFooter(text: string) {
   expect(text).toContain("CC BY 4.0");
   expect(text).toContain("rights holders");
 }
+
+describe("span", () => {
+  it("names a range, and a single item in the singular", () => {
+    expect(span(1, 10, "Reference")).toBe("References 1 to 10 follow");
+    expect(span(11, 11, "Reference")).toBe("Reference 11 follows");
+    expect(span(381, 387, "Relation", false)).toBe("Relations 381 to 387");
+    expect(span(71, 71, "Relation", false)).toBe("Relation 71");
+  });
+});
 
 describe("search_concepts", () => {
   it("finds a concept by a word of its label and gives both addresses", async () => {
@@ -63,6 +73,10 @@ describe("search_concepts", () => {
     const r = await searchConcepts(store, { query: "zzzzqqqq" });
     expect(r.status).toBe("not_in_graph");
     expect(r.text).toMatch(/no concept/i);
+    // "harvest" shares its first syllable with "Harbour" and is no near match.
+    const syllable = await searchConcepts(store, { query: "harvest" });
+    expect(syllable.status).toBe("not_in_graph");
+    expect(syllable.text).toContain("No concept has a similar name.");
   });
 
   it("rejects malformed input with a message that says what to send", async () => {
@@ -128,6 +142,7 @@ describe("get_concept", () => {
     const none = await getConcept(store, { concept: "the-well", family: "none" });
     expect(none.status).toBe("ok");
     expect(quoteCount(none.text)).toBe(6);
+    expect(none.text).toContain("Relations 1 to 6 of 6 without a relation family");
     const bogus = await getConcept(store, { concept: "the-well", family: "bogus" });
     expect(bogus.status).toBe("not_in_graph");
     expect(bogus.text).toContain("composition");
@@ -329,6 +344,7 @@ describe("find_connections", () => {
   it("says plainly when two concepts are not connected within two steps", async () => {
     const r = await findConnections(store, { concept_a: "compass", concept_b: "keeper" });
     expect(r.status).toBe("not_in_graph");
+    expect(r.text).toMatch(/^Not in the graph/);
     expect(r.text).toMatch(/no direct relation/i);
     expect(r.text).toMatch(/no shared concept/i);
     expectFooter(r.text);

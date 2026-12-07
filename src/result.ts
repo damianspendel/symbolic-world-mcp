@@ -40,6 +40,14 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** "References 1 to 10 follow", or "Reference 11 follows" for a single item. */
+export function span(from: number, to: number, noun: string, follows = true): string {
+  const single = from === to;
+  const range = single ? `${noun} ${from}` : `${noun}s ${from} to ${to}`;
+  if (!follows) return range;
+  return `${range} ${single ? "follows" : "follow"}`;
+}
+
 /** Reads an optional page number. Returns null when it is not a whole number from 1 up. */
 export function readPage(page: unknown): number | null {
   if (page === undefined || page === null) return 1;

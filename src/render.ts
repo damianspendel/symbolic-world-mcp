@@ -5,16 +5,23 @@ import type { Ref, RelationSummary, SearchEntry } from "./types";
 import { NO_FAMILY } from "./types";
 import { plural } from "./result";
 
-const CLAIM_TYPES: Record<string, { label: string; meaning: string; own: boolean }> = {
-  "jung-asserts": { label: "Jung asserts", meaning: "Jung states it in his own voice", own: true },
+const CLAIM_TYPES: Record<string, { label: string; meaning: string; short: string; own: boolean }> = {
+  "jung-asserts": {
+    label: "Jung asserts",
+    meaning: "Jung states it in his own voice",
+    short: "his own voice",
+    own: true,
+  },
   "jung-reports-parallel": {
     label: "Jung reports a parallel",
     meaning: "Jung reports it as the doctrine of another tradition or author",
+    short: "the doctrine of another tradition or author",
     own: false,
   },
   "jung-quotes-source": {
     label: "Jung quotes a source",
     meaning: "it rests on a source that Jung quotes",
+    short: "the passage rests on a source Jung quotes",
     own: false,
   },
 };
@@ -36,7 +43,7 @@ export function claimTypeMeaning(type: string): string {
 export function claimType(type: string): string {
   const known = CLAIM_TYPES[type];
   if (!known) return `${type} (claim type as the dataset states it, not confirmed as Jung's own claim)`;
-  return known.own ? `${known.label} (his own voice)` : `${known.label} (${known.meaning}, not Jung's own claim)`;
+  return known.own ? `${known.label} (${known.short})` : `${known.label} (${known.short}, not Jung's own claim)`;
 }
 
 function sentence(s: string): string {

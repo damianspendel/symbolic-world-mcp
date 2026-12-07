@@ -1,6 +1,6 @@
 import { PARAGRAPHS_PER_FILE } from "../build/transform";
 import { conceptsBlock, familyName, referenceFull, volumeList } from "../render";
-import { answer, invalid, loadManifest, paginate, plural, readPage, type ToolResult } from "../result";
+import { answer, invalid, loadManifest, paginate, plural, readPage, span, type ToolResult } from "../result";
 import type { Store } from "../store";
 import { PAGE_SIZE, type ParagraphBucketFile, type ParagraphVolumeFile } from "../types";
 import { parseVolume } from "../volumes";
@@ -88,7 +88,7 @@ export async function findByParagraph(store: Store, args: FindByParagraphArgs): 
 
   return answer("ok", manifest, [
     `${plural(paged.total, "reference cites", "references cite")} ${where} in release ${manifest.release}. ` +
-      `References ${paged.from} to ${paged.to} follow (page ${paged.page} of ${paged.pages}), each with its relation.`,
+      `${span(paged.from, paged.to, "Reference")} (page ${paged.page} of ${paged.pages}), ${paged.from === paged.to ? "with" : "each with"} its relation.`,
     blocks.join("\n"),
     conceptsBlock(named),
   ]);

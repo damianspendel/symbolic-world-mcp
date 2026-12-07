@@ -53,6 +53,10 @@ export function rankSearch(index: SearchEntry[], query: string, type?: string): 
   );
 }
 
+// A swapped or doubled letter scores about 0.5. Names that merely share a
+// syllable score below 0.4 and are no help to the caller.
+const NEAR_ENOUGH = 0.45;
+
 /** Concepts whose names are spelt close to the words, for when nothing matches. */
 export function nearest(index: SearchEntry[], query: string, limit = 5, type?: string): SearchEntry[] {
   const q = matchKey(query);
@@ -63,7 +67,7 @@ export function nearest(index: SearchEntry[], query: string, limit = 5, type?: s
     let s = 0;
     for (const key of entry.keys) s = Math.max(s, similarity(q, key));
     for (const key of entry.other_keys) s = Math.max(s, similarity(q, key));
-    if (s >= 0.35) scored.push({ entry, s });
+    if (s >= NEAR_ENOUGH) scored.push({ entry, s });
   }
   return scored
     .sort((a, b) => b.s - a.s || b.entry.relations - a.entry.relations)

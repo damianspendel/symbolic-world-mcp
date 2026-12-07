@@ -7,7 +7,7 @@ import {
   volumeList,
 } from "../render";
 import { loadIndex } from "../resolve";
-import { answer, invalid, loadManifest, paginate, plural, readPage, type ToolResult } from "../result";
+import { answer, invalid, loadManifest, paginate, plural, readPage, span, type ToolResult } from "../result";
 import type { Store } from "../store";
 import { NO_FAMILY, PAGE_SIZE, type RelationSummary } from "../types";
 import { loadConcept, lookUp, resolvedNote } from "./shared";
@@ -85,9 +85,9 @@ export async function getConcept(store: Store, args: GetConceptArgs): Promise<To
   );
   header.push(`Addresses: ${addresses(concept.id)}`);
 
-  const scope = chosen ? ` in the family ${familyName(chosen)}` : "";
+  const scope = !chosen ? "" : chosen === NO_FAMILY ? " without a relation family" : ` in the family ${familyName(chosen)}`;
   const lines: string[] = [
-    `Relations ${paged.from} to ${paged.to} of ${paged.total}${scope} (page ${paged.page} of ${paged.pages}), ` +
+    `${span(paged.from, paged.to, "Relation", false)} of ${paged.total}${scope} (page ${paged.page} of ${paged.pages}), ` +
       `grouped by relation family, each with its first reference:`,
   ];
   let current: string | null = null;
