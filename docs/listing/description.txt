@@ -1,0 +1,18 @@
+An Atlas of C. G. Jung gives Claude read-only access to The Symbolic World, an open knowledge graph of C. G. Jung's Collected Works. The graph holds more than 1,200 concepts, figures, symbols and motifs and more than 5,000 relations between them. It covers eleven volumes of the Collected Works: CW 5, 6, 7, 8, 9i, 9ii, 11, 12, 13, 14 and 16.
+
+Every relation cites the paragraphs it rests on. Each reference gives the volume and paragraph, a short quotation and a claim type. The claim type says whose claim the passage is: Jung asserts it in his own voice, Jung reports it as the doctrine of another tradition or author, or Jung quotes a source. The claim type stands in front of every quotation, so a passage Jung reports or quotes does not pass as his own claim. Each reference also states its confidence and its cross-vendor check, a second reading by a model from another vendor.
+
+With the connector, Claude can:
+
+- find a concept by name, alternative name or Latin name
+- list what Jung relates to a concept, grouped by relation family
+- give the references for one relation, ten per call
+- show what the atlas holds for one paragraph of the Collected Works
+- show how two concepts connect, directly or through a shared concept
+- report the release, its coverage and how to cite it
+
+When a concept or a relation is not in the graph, the answer says so and names the nearest matches. The same holds for a volume outside the release. A missing relation describes the atlas and settles nothing about Jung.
+
+The connector needs no account and no sign-in. It only reads, and it keeps no query text and no caller addresses.
+
+Each answer names the release it comes from. The structure of the graph is under CC BY 4.0. The quotations are short and remain with their rights holders. Damian Spendel maintains the atlas. The method, the full dataset and a SPARQL query service are at https://symbolicworld.observer.
