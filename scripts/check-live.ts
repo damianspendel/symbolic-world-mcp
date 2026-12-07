@@ -54,9 +54,23 @@ function check(what: string, ok: boolean, detail = ""): void {
   console.log(`${ok ? "PASS" : "FAIL"}  ${what}${detail ? `  (${detail})` : ""}`);
 }
 
-async function status(path: string, init?: RequestInit): Promise<{ code: number; type: string; body: string }> {
+interface Answer {
+  code: number;
+  type: string;
+  body: string;
+  /** The status, plus what a firewall in front of the Worker says about itself when it answers in the Worker's place. */
+  note: string;
+}
+
+async function status(path: string, init?: RequestInit): Promise<Answer> {
   const response = await fetch(`${origin}${path}`, { redirect: "manual", ...init });
-  return { code: response.status, type: response.headers.get("content-type") ?? "", body: await response.text() };
+  const body = await response.text();
+  const type = response.headers.get("content-type") ?? "";
+  const mitigated = response.headers.get("cf-mitigated");
+  const title = type.includes("text/html") ? /<title>([^<]{0,80})/i.exec(body)?.[1] : undefined;
+  const foreign = response.status !== 200 && response.status !== 404 && title ? `, page title "${title}"` : "";
+  const note = `${response.status}${mitigated ? `, cf-mitigated: ${mitigated}` : ""}${foreign}`;
+  return { code: response.status, type, body, note };
 }
 
 async function main(): Promise<void> {
@@ -70,22 +84,22 @@ for (const [path, heading] of [
   ["/support", "<h1>Support</h1>"],
 ] as const) {
   const page = await status(path);
-  check(`page ${path}`, page.code === 200 && page.type.includes("text/html") && page.body.includes(heading), `${page.code}`);
+  check(`page ${path}`, page.code === 200 && page.type.includes("text/html") && page.body.includes(heading), page.note);
 }
 const icon = await status("/favicon.svg");
-check("the icon at /favicon.svg", icon.code === 200 && icon.type === "image/svg+xml" && icon.body.startsWith("<svg"), `${icon.code}`);
+check("the icon at /favicon.svg", icon.code === 200 && icon.type === "image/svg+xml" && icon.body.startsWith("<svg"), icon.note);
 const home = await status("/");
 check("the documentation page names this release", home.body.includes(release.version));
 for (const path of ["/data/manifest.json", "/data/search.json", "/pages.json", "/nope"]) {
   const closed = await status(path);
-  check(`no file at ${path}`, closed.code === 404, `${closed.code}`);
+  check(`no file at ${path}`, closed.code === 404, closed.note);
 }
 const opaque = await status("/mcp", {
   method: "POST",
   headers: { "content-type": "application/json", accept: "application/json, text/event-stream", origin: "null" },
   body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
 });
-check("a request with Origin: null is refused", opaque.code === 403, `${opaque.code}`);
+check("a request with Origin: null is refused", opaque.code === 403 && opaque.body.includes("Origin"), opaque.note);
 
 // The MCP endpoint, through the official client.
 const client = new Client({ name: "symbolic-world-check", version: "0.1.0" });
