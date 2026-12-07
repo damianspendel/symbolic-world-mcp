@@ -1,10 +1,10 @@
-// Worker entry. Serves the MCP endpoint at /mcp and four pages: the
-// documentation at /, and /privacy, /terms and /support. Everything is
+// Worker entry. Serves the MCP endpoint at /mcp, four pages (the documentation
+// at /, and /privacy, /terms and /support) and their icon. Everything is
 // read-only and nothing is logged.
 
 import { localhostAllowedHostnames } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
-import type { Pages } from "./build/pages";
+import type { PageName, Pages } from "./build/pages";
 import { loadManifest } from "./result";
 import { createServer } from "./server";
 import { CONNECTOR_HOST } from "./site";
@@ -26,7 +26,7 @@ const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
 const PAGE_HEADERS = {
   "content-type": "text/html; charset=utf-8",
   "cache-control": "public, max-age=300",
-  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'",
   "referrer-policy": "no-referrer",
   "x-content-type-options": "nosniff",
 };
@@ -49,7 +49,7 @@ function isWebOrigin(origin: string): boolean {
   }
 }
 
-async function servePage(request: Request, store: Store, name: keyof Pages): Promise<Response> {
+async function servePage(request: Request, store: Store, name: PageName): Promise<Response> {
   if (!isRead(request)) return plain(405, "This page only answers GET and HEAD.", { allow: "GET, HEAD" });
   const pages = await store.get<Pages>("pages.json");
   if (!pages) return plain(503, "The connector's data files are missing.");
@@ -85,6 +85,20 @@ export async function handleRequest(
   if (pathname === "/") return servePage(request, store, "index");
   for (const name of ["privacy", "terms", "support"] as const) {
     if (pathname === `/${name}` || pathname === `/${name}/`) return servePage(request, store, name);
+  }
+
+  if (pathname === "/favicon.svg") {
+    if (!isRead(request)) return plain(405, "This address only answers GET and HEAD.", { allow: "GET, HEAD" });
+    const pages = await store.get<Pages>("pages.json");
+    if (!pages) return plain(503, "The connector's data files are missing.");
+    return new Response(request.method === "HEAD" ? null : pages.favicon, {
+      headers: {
+        "content-type": "image/svg+xml",
+        "cache-control": "public, max-age=86400",
+        "content-security-policy": "default-src 'none'",
+        "x-content-type-options": "nosniff",
+      },
+    });
   }
 
   if (pathname === OPENAI_CHALLENGE_PATH) {

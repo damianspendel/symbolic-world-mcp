@@ -118,6 +118,7 @@ Creating the GitHub repository, any push, any deploy, the DNS entry, his own tri
 Damian asked that the build cover every step of the release and keep his own part small. These parts came on top of the plan above:
 
 - Two more pages, `/terms` and `/support`. The ChatGPT directory requires both addresses.
+- The icon of the atlas site, the circumpunct, as the listing icon and as the pages' icon at `/favicon.svg`.
 - A route for OpenAI's domain check at `/.well-known/openai-apps-challenge`. It answers only when `OPENAI_APPS_CHALLENGE` holds the token from OpenAI's portal.
 - `npm run check:live`, which checks a running connector from the outside and fails loudly.
 - `npm run release -- <version> [--deploy]`, one command for a release of the atlas.

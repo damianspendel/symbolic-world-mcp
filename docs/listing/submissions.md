@@ -32,7 +32,7 @@ The form is at `claude.ai/directory/manage`. It has ten steps. Damian signs in a
 | | Documentation address | `https://mcp.symbolicworld.observer/` |
 | | Privacy policy address | `https://mcp.symbolicworld.observer/privacy` |
 | | Support contact | `damian.spendel@gmail.com` |
-| | Icon | `icon.png` in this folder (512 by 512), a draft |
+| | Icon | `icon.png` in this folder (512 by 512), the circumpunct of the atlas site |
 | | Address of the listing page | `atlas-of-c-g-jung` |
 | 4. Use cases | Primary use cases | the six in `use-cases.md` |
 | | What users need | Nothing. No account, no sign-in, no setup. |
@@ -50,7 +50,7 @@ Only Damian:
 
 - the sign-in, the seven acknowledgments and the directory terms
 - the choice of categories from the form's list
-- a yes to the icon, the support address and the address of the listing page. That address is permanent once the listing is public.
+- a yes to the support address and the address of the listing page. That address is permanent once the listing is public.
 
 After submission Anthropic scans the entry and lists it as a community connector. Its guide names no waiting time.
 
@@ -62,7 +62,7 @@ Ready:
 
 - `chatgpt/plugin.json`, the manifest. It holds the name, the subtitle "Jung's concepts, with sources" (29 characters, limit 30), the description, three starter prompts, the four addresses the review requires, five positive and three negative test cases, and the release notes. It passes the Agent Plugins schema.
 - `chatgpt/mcp.json`, which names the connector's address.
-- `chatgpt/assets/icon.svg`, the same draft icon.
+- `chatgpt/assets/icon.svg`, the same circumpunct.
 - `npm run chatgpt:zip` builds the ZIP at `build/atlas-of-c-g-jung.zip`.
 - The connector serves a terms page at `/terms` and a support page at `/support`, because the review requires both addresses.
 - The connector can answer OpenAI's domain check at `/.well-known/openai-apps-challenge`. It needs the token the portal shows.
@@ -84,4 +84,4 @@ Points to weigh before he starts:
 ## Points that hold for all three
 
 - The description gives the size of the graph as "more than 1,200 concepts" and "more than 5,000 relations" and names the eleven volumes. A new release of the atlas can change both. The release command prints a reminder.
-- The icon is a draft by Claude: a small graph in the colours of the connector's pages. Any square image of his replaces it.
+- The icon is the circumpunct Damian chose for the atlas site, taken unchanged from `web/public/` at tag v3.1.0 of the public atlas repository. The connector's pages serve the same file at `/favicon.svg`.

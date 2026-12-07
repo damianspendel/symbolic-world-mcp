@@ -79,6 +79,7 @@ async function main(): Promise<void> {
       privacy: await readFile(join(root, "content", "privacy.md"), "utf8"),
       terms: await readFile(join(root, "content", "terms.md"), "utf8"),
       support: await readFile(join(root, "content", "support.md"), "utf8"),
+      favicon: await readFile(join(root, "content", "favicon.svg"), "utf8"),
     },
     manifest,
   );

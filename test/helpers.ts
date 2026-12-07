@@ -1,3 +1,4 @@
+import faviconSvg from "../content/favicon.svg?raw";
 import indexMd from "../content/index.md?raw";
 import privacyMd from "../content/privacy.md?raw";
 import supportMd from "../content/support.md?raw";
@@ -20,7 +21,7 @@ export function fixtureStore(change?: (graph: RawGraph) => void): MemoryStore {
   }
   const files = transform(graph, FIXTURE_RELEASE, FIXTURE_SHA);
   files.set("pages.json", renderPages(
-      { index: indexMd, privacy: privacyMd, terms: termsMd, support: supportMd },
+      { index: indexMd, privacy: privacyMd, terms: termsMd, support: supportMd, favicon: faviconSvg },
       files.get("manifest.json") as Manifest,
     ));
   return new MemoryStore(files);

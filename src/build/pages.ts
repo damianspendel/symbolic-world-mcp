@@ -18,7 +18,11 @@ export interface Pages {
   privacy: string;
   terms: string;
   support: string;
+  /** The icon as SVG text: the circumpunct of the atlas site. Passed through unchanged. */
+  favicon: string;
 }
+
+export type PageName = "index" | "privacy" | "terms" | "support";
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -54,6 +58,7 @@ function page(markdown: string, values: Record<string, string>): string {
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     `<title>${title === CONNECTOR_NAME ? title : `${title} · ${CONNECTOR_NAME}`}</title>`,
     `<style>${STYLE}</style>`,
     "</head>",
@@ -92,5 +97,6 @@ export function renderPages(sources: Pages, manifest: Manifest): Pages {
     privacy: page(sources.privacy, values),
     terms: page(sources.terms, values),
     support: page(sources.support, values),
+    favicon: sources.favicon,
   };
 }

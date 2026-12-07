@@ -141,6 +141,17 @@ describe("the pages and other paths", () => {
     expect(await support.text()).toContain("<h1>Support</h1>");
   });
 
+  it("serves the icon at /favicon.svg and lets the pages load it", async () => {
+    const icon = await send(new Request(`${BASE}/favicon.svg`));
+    expect(icon.status).toBe(200);
+    expect(icon.headers.get("content-type")).toBe("image/svg+xml");
+    expect(await icon.text()).toContain("#d9b44a");
+    const home = await send(new Request(`${BASE}/`));
+    expect(home.headers.get("content-security-policy")).toContain("img-src 'self'");
+    const post = await send(new Request(`${BASE}/favicon.svg`, { method: "POST", body: "x" }));
+    expect(post.status).toBe(405);
+  });
+
   it("serves a directory's domain challenge as plain text when one is set, and 404 when none is", async () => {
     const path = "/.well-known/openai-apps-challenge";
     const unset = await send(new Request(`${BASE}${path}`));

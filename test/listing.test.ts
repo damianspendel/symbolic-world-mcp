@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import favicon from "../content/favicon.svg?raw";
+import chatgptIcon from "../docs/listing/chatgpt/assets/icon.svg?raw";
 import mcpConfig from "../docs/listing/chatgpt/mcp.json";
 import plugin from "../docs/listing/chatgpt/plugin.json";
 import description from "../docs/listing/description.txt?raw";
+import listingIcon from "../docs/listing/icon.svg?raw";
 import name from "../docs/listing/name.txt?raw";
 import oneLiner from "../docs/listing/one-liner.txt?raw";
 import entry from "../docs/listing/server.json";
@@ -66,5 +69,10 @@ describe("listing drafts", () => {
       for (const tool of one.tools_triggered.split(", ")) expect(tools).toContain(tool);
       expect(one.expected_behavior.length).toBeGreaterThan(20);
     }
+  });
+
+  it("uses one icon everywhere: the circumpunct the pages serve", () => {
+    expect(listingIcon).toBe(favicon);
+    expect(chatgptIcon).toBe(favicon);
   });
 });

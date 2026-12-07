@@ -46,6 +46,8 @@ for (const [path, heading] of [
   const page = await status(path);
   check(`page ${path}`, page.code === 200 && page.type.includes("text/html") && page.body.includes(heading), `${page.code}`);
 }
+const icon = await status("/favicon.svg");
+check("the icon at /favicon.svg", icon.code === 200 && icon.type === "image/svg+xml" && icon.body.startsWith("<svg"), `${icon.code}`);
 const home = await status("/");
 check("the documentation page names this release", home.body.includes(release.version));
 for (const path of ["/data/manifest.json", "/data/search.json", "/pages.json", "/nope"]) {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import faviconSvg from "../content/favicon.svg?raw";
 import indexMd from "../content/index.md?raw";
 import privacyMd from "../content/privacy.md?raw";
 import supportMd from "../content/support.md?raw";
@@ -11,7 +12,7 @@ import { FIXTURE_RELEASE, FIXTURE_SHA, makeFixtureGraph } from "./fixture";
 const manifest = transform(makeFixtureGraph(), FIXTURE_RELEASE, FIXTURE_SHA).get("manifest.json") as Manifest;
 
 describe("renderPages", () => {
-  const sources = { index: indexMd, privacy: privacyMd, terms: termsMd, support: supportMd };
+  const sources = { index: indexMd, privacy: privacyMd, terms: termsMd, support: supportMd, favicon: faviconSvg };
   const pages = renderPages(sources, manifest);
 
   it("fills every placeholder with the facts of the release", () => {
@@ -61,6 +62,15 @@ describe("renderPages", () => {
     for (const html of [pages.index, pages.privacy, pages.terms, pages.support]) {
       for (const path of ["/", "/privacy", "/terms", "/support"]) expect(html).toContain(`href="${path}"`);
     }
+  });
+
+  it("gives every page the site's circumpunct as its icon and passes the icon through unchanged", () => {
+    for (const html of [pages.index, pages.privacy, pages.terms, pages.support]) {
+      expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+    }
+    expect(pages.favicon).toBe(faviconSvg);
+    expect(pages.favicon).toContain("#d9b44a");
+    expect(pages.favicon).toContain("#191511");
   });
 
   it("stops on a placeholder it has no value for", () => {
