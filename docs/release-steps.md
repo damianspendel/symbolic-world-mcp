@@ -6,7 +6,7 @@ What it takes to put the connector live and to keep it on the current release of
 
 - Wrangler on this machine has a sign-in to the Cloudflare account that holds the site's Pages project `symbolic-world`, and its token may write Workers routes and certificates.
 - `gh` on this machine uses the account `damianspendel`.
-- `symbolicworld.observer` uses Cloudflare's name servers, and `mcp.symbolicworld.observer` has no DNS record yet.
+- `symbolicworld.observer` uses Cloudflare's name servers. `mcp.symbolicworld.observer` has had its DNS record since the first deploy on 7 December 2026.
 - `wrangler.jsonc` asks for `mcp.symbolicworld.observer` as a custom domain. Cloudflare then creates the DNS record and the certificate at deploy. Nobody opens the DNS page. Source: [Cloudflare, Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 ## First release
@@ -74,7 +74,7 @@ What happened on 7 December 2026: the first deploy went live with release v3.1.0
 
 The switch is in the Cloudflare dashboard under Security, Settings, Bot traffic. It covers the whole zone, the atlas site included, and it is Damian's setting. Security, Analytics, Events shows which service issued a challenge.
 
-To test from a data-centre address, run `npm run check:live` in a GitHub workflow. A failed page check prints the `cf-mitigated` header and the page title.
+To test from a data-centre address, run `gh workflow run publish-registry.yml -f check_only=true`. It runs the live check on GitHub's runner and publishes nothing. A failed page check prints the `cf-mitigated` header and the page title.
 
 Two smaller findings from the first deploy:
 

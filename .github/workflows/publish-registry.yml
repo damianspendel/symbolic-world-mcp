@@ -2,6 +2,8 @@
 #
 # It runs only when someone starts it by hand:
 #   gh workflow run publish-registry.yml
+# To check the live connector from GitHub's runner and publish nothing:
+#   gh workflow run publish-registry.yml -f check_only=true
 # Sign-in is GitHub OIDC, so the repository holds no secret. The namespace
 # io.github.damianspendel belongs to the owner of this repository.
 # The steps follow https://modelcontextprotocol.io/registry/github-actions
@@ -9,6 +11,11 @@ name: Publish to the MCP registry
 
 on:
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check the live connector and publish nothing
+        type: boolean
+        default: false
 
 jobs:
   publish:
@@ -35,9 +42,11 @@ jobs:
         run: npm run check:live
 
       - name: Install cosign
+        if: ${{ !inputs.check_only }}
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
 
       - name: Download and verify mcp-publisher
+        if: ${{ !inputs.check_only }}
         run: |
           set -euo pipefail
           os="$(uname -s | tr '[:upper:]' '[:lower:]')"
@@ -56,10 +65,13 @@ jobs:
           rm -f "$archive" "$archive.sigstore.json"
 
       - name: Put server.json where the publisher looks for it
+        if: ${{ !inputs.check_only }}
         run: cp docs/listing/server.json server.json
 
       - name: Sign in to the MCP registry
+        if: ${{ !inputs.check_only }}
         run: ./mcp-publisher login github-oidc
 
       - name: Publish
+        if: ${{ !inputs.check_only }}
         run: ./mcp-publisher publish
